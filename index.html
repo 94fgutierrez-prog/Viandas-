@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viandas del Día</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #fdf6ec;
+    --warm: #f5e6c8;
+    --brown: #5c3d2e;
+    --orange: #d4763b;
+    --olive: #7a8c5c;
+    --green-wa: #25D366;
+    --dark: #2a1f14;
+    --shadow: rgba(92,61,46,0.13);
+  }
+
+  body {
+    background-color: var(--cream);
+    font-family: 'Lato', sans-serif;
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a87c' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  header { text-align: center; margin-bottom: 36px; }
+
+  .logo-icon {
+    font-size: 2.4rem;
+    margin-bottom: 8px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 7vw, 3rem);
+    font-weight: 900;
+    color: var(--brown);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  header p.subtitulo {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--orange);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .fecha-badge {
+    display: inline-block;
+    background: var(--brown);
+    color: var(--cream);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 40px;
+    margin-top: 16px;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 30px 0 24px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--orange), transparent);
+    opacity: 0.5;
+  }
+  .divider span {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--orange);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* CARDS */
+  .menus { display: grid; gap: 20px; }
+
+  .menu-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 4px 24px var(--shadow);
+    border-left: 5px solid var(--orange);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .menu-card:nth-child(2) { border-left-color: var(--olive); }
+
+  .menu-card::after {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: var(--warm);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .menu-card.selected {
+    box-shadow: 0 0 0 3px var(--orange), 0 8px 32px var(--shadow);
+  }
+  .menu-card:nth-child(2).selected {
+    box-shadow: 0 0 0 3px var(--olive), 0 8px 32px var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .menu-info { flex: 1; }
+
+  .menu-numero {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  .menu-card:nth-child(2) .menu-numero { color: var(--olive); }
+
+  .menu-nombre {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--dark);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+
+  .menu-desc {
+    font-size: 0.87rem;
+    color: #7a6a5a;
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .menu-incluye {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .tag {
+    background: var(--warm);
+    color: var(--brown);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* CHECK */
+  .check-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2.5px solid #ddd;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    margin-top: 2px;
+  }
+
+  .check-circle svg {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s ease;
+  }
+
+  .menu-card.selected .check-circle {
+    border-color: var(--orange);
+    background: var(--orange);
+  }
+  .menu-card:nth-child(2).selected .check-circle {
+    border-color: var(--olive);
+    background: var(--olive);
+  }
+  .menu-card.selected .check-circle svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* CANTIDAD */
+  .cantidad-row {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--warm);
+  }
+
+  .menu-card.selected .cantidad-row { display: flex; }
+
+  .cantidad-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brown);
+    flex: 1;
+  }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--warm);
+    border-radius: 40px;
+    overflow: hidden;
+  }
+
+  .qty-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--brown);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    line-height: 1;
+  }
+
+  .qty-btn:hover { background: rgba(92,61,46,0.12); }
+  .qty-btn:active { background: rgba(92,61,46,0.22); }
+
+  .qty-display {
+    min-width: 36px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  /* AVISO */
+  .aviso-reserva {
+    margin-top: 28px;
+    background: var(--brown);
+    color: var(--cream);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 4px 20px rgba(92,61,46,0.25);
+  }
+
+  .aviso-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+
+  .aviso-texto strong {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .aviso-texto p {
+    font-size: 0.92rem;
+    font-weight: 300;
+    line-height: 1.55;
+    color: var(--warm);
+  }
+  .aviso-texto p b { color: #fff; font-weight: 700; }
+
+  /* RESUMEN */
+  .resumen {
+    display: none;
+    margin-top: 20px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 16px var(--shadow);
+  }
+  .resumen.visible { display: block; }
+  .resumen-titulo {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .resumen-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: var(--dark);
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--warm);
+  }
+  .resumen-item:last-child { border-bottom: none; }
+  .resumen-item span:last-child { font-weight: 700; color: var(--brown); }
+
+  /* BOTÓN WA */
+  .btn-wa-wrap { margin-top: 22px; text-align: center; }
+
+  .btn-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--green-wa);
+    color: #fff;
+    font-family: 'Lato', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 16px 32px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-wa:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(37,211,102,0.45);
+  }
+
+  .btn-wa.disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  .btn-wa svg { width: 22px; height: 22px; fill: #fff; flex-shrink: 0; }
+
+  .hint {
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: #b0957a;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 0.76rem;
+    color: #b0957a;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <span class="logo-icon">🍽️</span>
+    <h1>Viandas Caseras</h1>
+    <p class="subtitulo">Menú del día</p>
+    <div class="fecha-badge" id="fecha-badge">Cargando fecha...</div>
+  </header>
+
+  <div class="divider"><span>Elegí tu menú para mañana</span></div>
+
+  <div class="menus" id="menus-container">
+
+    <!-- MENÚ 1 -->
+    <div class="menu-card" id="card-0">
+      <div class="card-header" onclick="toggleMenu(0)">
+        <div class="menu-info">
+          <div class="menu-numero">Opción 1</div>
+          <div class="menu-nombre">Milanesa con Puré</div>
+          <div class="menu-desc">Milanesa de ternera apanada, tierna y crocante, acompañada de puré de papas cremoso hecho a mano.</div>
+          <div class="menu-incluye">
+            <span class="tag">🥩 Milanesa de ternera</span>
+            <span class="tag">🥔 Puré cremoso</span>
+            <span class="tag">🏠 Casero</span>
+          </div>
+        </div>
+        <div class="check-circle">
+          <svg viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="cantidad-row">
+        <span class="cantidad-label">¿Cuántas viandas?</span>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(0, -1)">−</button>
+          <span class="qty-display" id="qty-0">1</span>
+          <button class="qty-btn" onclick="changeQty(0, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENÚ 2 -->
+    <div class="menu-card" id="card-1">
+      <div class="card-header" onclick="toggleMenu(1)">
+        <div class="menu-info">
+          <div class="menu-numero">Opción 2</div>
+          <div class="menu-nombre">Pastel de Papas</div>
+          <div class="menu-desc">Clásico pastel de papas con carne picada sazonada, cubierto con puré dorado al horno. Reconfortante y abundante.</div>
+          <div class="menu-incluye">
+            <span class="tag">🥩 Carne picada sazonada</span>
+            <span class="tag">🥔 Cubierto de puré</span>
+            <span class="tag">🏠 Al horno</span>
+          </div>
+        </div>
+        <div class="check-circle">
+          <svg viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="cantidad-row">
+        <span class="cantidad-label">¿Cuántas viandas?</span>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(1, -1)">−</button>
+          <span class="qty-display" id="qty-1">1</span>
+          <button class="qty-btn" onclick="changeQty(1, 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AVISO RESERVA -->
+  <div class="aviso-reserva">
+    <div class="aviso-icon">🕙</div>
+    <div class="aviso-texto">
+      <strong>📌 Reservas</strong>
+      <p>Las reservas se toman <b>hasta el día anterior a las 22:00 hs.</b><br>Pasado ese horario no se garantiza disponibilidad. ¡No te quedes sin tu vianda!</p>
+    </div>
+  </div>
+
+  <!-- RESUMEN -->
+  <div class="resumen" id="resumen">
+    <div class="resumen-titulo">🧾 Tu pedido</div>
+    <div id="resumen-items"></div>
+  </div>
+
+  <!-- BOTÓN WHATSAPP -->
+  <div class="btn-wa-wrap">
+    <a id="btn-wa" class="btn-wa disabled" href="#" target="_blank">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg>
+      Reservar por WhatsApp
+    </a>
+    <p class="hint" id="hint-text">Seleccioná al menos un menú para continuar</p>
+  </div>
+
+  <footer>
+    🌿 &nbsp; Cocina casera con amor · Entrega a domicilio disponible
+  </footer>
+
+</div>
+
+<script>
+  const WA_NUMBER = '541144462657';
+
+  // Menús: [nombre, seleccionado, cantidad]
+  const menus = [
+    { nombre: 'Milanesa con Puré', selected: false, qty: 1 },
+    { nombre: 'Pastel de Papas',   selected: false, qty: 1 },
+  ];
+
+  // Fecha de mañana
+  const hoy = new Date();
+  hoy.setDate(hoy.getDate() + 1);
+  const fechaStr = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fechaDisplay = fechaStr.charAt(0).toUpperCase() + fechaStr.slice(1);
+  document.getElementById('fecha-badge').textContent = '📅 ' + fechaDisplay;
+
+  function toggleMenu(idx) {
+    menus[idx].selected = !menus[idx].selected;
+    if (menus[idx].selected) menus[idx].qty = 1;
+    render();
+  }
+
+  function changeQty(idx, delta) {
+    menus[idx].qty = Math.max(1, menus[idx].qty + delta);
+    render();
+  }
+
+  function render() {
+    menus.forEach((m, i) => {
+      const card = document.getElementById('card-' + i);
+      const qtyEl = document.getElementById('qty-' + i);
+      card.classList.toggle('selected', m.selected);
+      qtyEl.textContent = m.qty;
+    });
+
+    const seleccionados = menus.filter(m => m.selected);
+    const resumen = document.getElementById('resumen');
+    const resumenItems = document.getElementById('resumen-items');
+    const btn = document.getElementById('btn-wa');
+    const hint = document.getElementById('hint-text');
+
+    if (seleccionados.length > 0) {
+      resumen.classList.add('visible');
+      resumenItems.innerHTML = seleccionados.map(m =>
+        `<div class="resumen-item"><span>${m.nombre}</span><span>${m.qty} vianda${m.qty > 1 ? 's' : ''}</span></div>`
+      ).join('');
+
+      const lineas = seleccionados.map(m =>
+        `✅ *${m.nombre}* × ${m.qty}`
+      ).join('\n');
+      const total = seleccionados.reduce((s, m) => s + m.qty, 0);
+      const msg = encodeURIComponent(
+        `Hola! Quiero reservar para ${fechaDisplay}:\n\n${lineas}\n\nTotal: ${total} vianda${total > 1 ? 's' : ''}. ¿Hay disponibilidad?`
+      );
+      btn.href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+      btn.classList.remove('disabled');
+      hint.textContent = `Total: ${total} vianda${total > 1 ? 's' : ''} seleccionada${total > 1 ? 's' : ''}`;
+    } else {
+      resumen.classList.remove('visible');
+      btn.href = '#';
+      btn.classList.add('disabled');
+      hint.textContent = 'Seleccioná al menos un menú para continuar';
+    }
+  }
+</script>
+</body>
+</html>
