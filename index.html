@@ -403,7 +403,7 @@
     <div class="fecha-badge" id="fecha-badge">Cargando fecha...</div>
   </header>
 
-  <div class="divider"><span>Elegí tu menú para mañana</span></div>
+  <div class="divider"><span>Elegí tu menú del jueves</span></div>
 
   <div class="menus" id="menus-container">
 
@@ -412,12 +412,9 @@
       <div class="card-header" onclick="toggleMenu(0)">
         <div class="menu-info">
           <div class="menu-numero">Opción 1</div>
-          <div class="menu-nombre">Milanesa con Puré</div>
-          <div class="menu-desc">Milanesa de ternera apanada, tierna y crocante, acompañada de puré de papas cremoso hecho a mano.</div>
+          <div class="menu-nombre">Tarta de Puerros con Ensalada</div>
+          <div class="menu-desc"></div>
           <div class="menu-incluye">
-            <span class="tag">🥩 Milanesa de ternera</span>
-            <span class="tag">🥔 Puré cremoso</span>
-            <span class="tag">🏠 Casero</span>
           </div>
         </div>
         <div class="check-circle">
@@ -439,12 +436,9 @@
       <div class="card-header" onclick="toggleMenu(1)">
         <div class="menu-info">
           <div class="menu-numero">Opción 2</div>
-          <div class="menu-nombre">Pastel de Papas</div>
-          <div class="menu-desc">Clásico pastel de papas con carne picada sazonada, cubierto con puré dorado al horno. Reconfortante y abundante.</div>
+          <div class="menu-nombre">Tarta de Zucchini con Ensalada</div>
+          <div class="menu-desc"></div>
           <div class="menu-incluye">
-            <span class="tag">🥩 Carne picada sazonada</span>
-            <span class="tag">🥔 Cubierto de puré</span>
-            <span class="tag">🏠 Al horno</span>
           </div>
         </div>
         <div class="check-circle">
@@ -468,7 +462,7 @@
     <div class="aviso-icon">🕙</div>
     <div class="aviso-texto">
       <strong>📌 Reservas</strong>
-      <p>Las reservas se toman <b>hasta el día anterior a las 22:00 hs.</b><br>Pasado ese horario no se garantiza disponibilidad. ¡No te quedes sin tu vianda!</p>
+      <p>Los pedidos se toman <b>hasta hoy a las 18:00 hs.</b><br>La entrega se realiza el <b>jueves</b>. ¡No te quedes sin tu vianda!</p>
     </div>
   </div>
 
@@ -500,14 +494,16 @@
 
   // Menús: [nombre, seleccionado, cantidad]
   const menus = [
-    { nombre: 'Milanesa con Puré', selected: false, qty: 1 },
-    { nombre: 'Pastel de Papas',   selected: false, qty: 1 },
+    { nombre: 'Tarta de Puerros con Ensalada', selected: false, qty: 1 },
+    { nombre: 'Tarta de Zucchini con Ensalada', selected: false, qty: 1 },
   ];
 
-  // Fecha de mañana
+  // Fecha fija: próximo jueves
   const hoy = new Date();
-  hoy.setDate(hoy.getDate() + 1);
-  const fechaStr = hoy.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const diasParaJueves = (4 - hoy.getDay() + 7) % 7 || 7;
+  const jueves = new Date(hoy);
+  jueves.setDate(hoy.getDate() + diasParaJueves);
+  const fechaStr = jueves.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
   const fechaDisplay = fechaStr.charAt(0).toUpperCase() + fechaStr.slice(1);
   document.getElementById('fecha-badge').textContent = '📅 ' + fechaDisplay;
 
